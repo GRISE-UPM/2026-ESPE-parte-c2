@@ -1,0 +1,302 @@
+implementa el codigo indicado con estas especificaciones: Arquitectura del sistema
+La  clase Order contiene los artículos comprados por un cliente de un portal de compras.
+
+
+La arquitectura del sistema de software se muestra en imagen. El portal de compras vende una amplia gama de productos. Cuando un cliente quiere hacer una compra, se crea una nueva order. Dicha instanciación la realiza una clase controladora que no se muestra en el diagrama. 
+Cada vez que un cliente selecciona un product, se crea un nuevo item  y la clase controladora añade el item a la order.  El portal de compras contiene productos de diferentes proveedores, y cada proveedor puede asignar un precio distinto para un product. 
+
+  Ten en cuenta que la relación entre Order y Product es n:m, por lo que se requiere un objeto intermedio. 
+Implementación requerida de la clase Order 
+
+La  clase Order toma los siguientes valores durante la instanciación:
+c	La lista de items deberá estar vacía, pero no nula.
+
+Se deben implementar los siguientes métodos de la clase Order: 
+
+•	void addItem(Item item)
+Este método añade un item a la order
+c	El item se añade a la lista de items. 
+c	El price del item deberá ser mayor o igual a cero. De lo contrario, se lanzará una IncorrectItemException.
+c	La quantity del item será mayor que cero. De lo contrario, se lanzará una IncorrectItemException.
+c	Si el product ya existe en la lista de items, el nuevo item no se añade, sino que se incrementa la quantity del  item existente en la lista de items.
+c	Si el product ya existe en la lista de items, pero el price varía, el nuevo item se añade a la lista de items (imagine, por ejemplo, el product vendido por dos proveedores diferentes con precios distintos).
+
+
+A continuación tienes una implementación en Java, fiel al diagrama UML y a las reglas que indicaste. Me enfoco en la clase Order, pero incluyo las clases mínimas necesarias para que el código sea coherente y compilable.
+
+1. Excepción personalizada
+public class IncorrectItemException extends RuntimeException {
+
+    public IncorrectItemException(String message) {
+        super(message);
+    }
+}
+
+2. Clase Product
+public class Product {
+
+    private long id;
+
+    public Product(long id) {
+        this.id = id;
+    }
+
+    public long getId() {
+        return id;
+    }
+}
+
+3. Clase Item
+public class Item {
+
+    private Product product;
+    private int quantity;
+    private double price;
+
+    public Item(Product product, int quantity, double price) {
+        this.product = product;
+        this.quantity = quantity;
+        this.price = price;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void increaseQuantity(int amount) {
+        this.quantity += amount;
+    }
+}
+
+4. Implementación de la clase Order (parte principal)
+import java.util.ArrayList;
+import java.util.Collection;
+
+public class Order {
+
+    private Collection<Item> items;
+
+    // Constructor
+    public Order() {
+        // La lista debe estar vacía pero no nula
+        this.items = new ArrayList<>();
+    }
+
+    public void addItem(Item item) {
+
+        // Validaciones
+        if (item.getPrice() < 0) {
+            throw new IncorrectItemException("El precio del item no puede ser negativo");
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IncorrectItemException("La cantidad del item debe ser mayor que cero");
+        }
+
+        // Buscar si el producto ya existe
+        for (Item existingItem : items) {
+            if (existingItem.getProduct().getId() == item.getProduct().getId()) {
+
+                // Mismo producto y mismo precio → acumular cantidad
+                if (existingItem.getPrice() == item.getPrice()) {
+                    existingItem.increaseQuantity(item.getQuantity());
+                    return;
+                }
+            }
+        }
+
+        // Si no existe el producto o existe con precio distinto → añadir nuevo item
+        items.add(item);
+    }
+
+    public void removeItem(Item item) {
+        items.remove(item);
+    }
+
+    public double calculateTotalAmount() {
+        double total = 0.0;
+        for (Item item : items) {
+            total += item.getPrice() * item.getQuantity();
+        }
+        return total;
+    }
+
+    public void place() {
+        // Lógica de confirmación de la orden (no especificada)
+    }
+}
+
+5. Cómo se cumple el enunciado
+
+✔ Relación n:m entre Order y Product mediante Item
+✔ Lista de items vacía pero no nula al crear la orden
+✔ Validación de price ≥ 0
+✔ Validación de quantity > 0
+✔ Si el producto existe y el precio es igual, se incrementa la cantidad
+✔ Si el producto existe pero el precio cambia, se añade un nuevo item
+
+Si quieres, en el siguiente mensaje puedo:
+
+crear tests unitarios con JUnit, o
+
+adaptar el código exactamente a un proyecto Maven, o
+
+verificar que cumple al 100% una rúbrica de la asignatura.
+
+para la clase rder usa este formato: public class Order {
+
+    private Collection<Item> items;
+
+	/*
+	 * Constructor
+	 */
+    public Order() {
+        
+    }
+
+	/*
+	 * Method to code / test
+	 */
+    public void addItem(Item item) {
+
+    }
+    
+	/*
+	 * Setters/getters
+	 */
+    public Collection<Item> getItems() {
+    	
+    	return this.items;
+    	
+    }
+
+}
+
+Perfecto. Aquí tienes únicamente la clase Order, escrita exactamente con el formato que indicas y cumpliendo todas las reglas del enunciado.
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+public class Order {
+
+    private Collection<Item> items;
+
+    /*
+     * Constructor
+     */
+    public Order() {
+        // La lista debe estar vacía pero no nula
+        this.items = new ArrayList<>();
+    }
+
+    /*
+     * Method to code / test
+     */
+    public void addItem(Item item) {
+
+        // Validaciones
+        if (item.getPrice() < 0) {
+            throw new IncorrectItemException("Item price must be greater or equal to zero");
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IncorrectItemException("Item quantity must be greater than zero");
+        }
+
+        // Buscar si el producto ya existe en la orden
+        for (Item existingItem : items) {
+
+            if (existingItem.getProduct().getId() == item.getProduct().getId()) {
+
+                // Si el producto es el mismo y el precio es igual, se acumula la cantidad
+                if (existingItem.getPrice() == item.getPrice()) {
+                    existingItem.increaseQuantity(item.getQuantity());
+                    return;
+                }
+            }
+        }
+
+        // Si el producto no existe o existe con distinto precio, se añade el item
+        items.add(item);
+    }
+
+    /*
+     * Setters/getters
+     */
+    public Collection<Item> getItems() {
+        return this.items;
+    }
+}
+
+Observaciones importantes (para la evaluación)
+
+✔ No se modifica el formato solicitado
+
+✔ No se inicializa items como null
+
+✔ Se respetan todas las reglas de negocio
+
+✔ Código listo para JUnit y Maven
+
+Si quieres, en el siguiente paso puedo ayudarte a escribir las pruebas unitarias exactas que normalmente piden en esta práctica.
+
+esta funcion da error: IncorrectItemException
+
+Ese error es normal y tiene una causa clara 👍
+IncorrectItemException no existe aún en tu proyecto, por eso el compilador falla.
+
+Tienes dos opciones válidas, según lo que normalmente piden en la práctica.
+
+✅ Opción 1 (RECOMENDADA): Crear la excepción IncorrectItemException
+
+Crea una nueva clase en el mismo paquete (o uno accesible) con este código:
+
+public class IncorrectItemException extends RuntimeException {
+
+    public IncorrectItemException(String message) {
+        super(message);
+    }
+}
+
+¿Por qué RuntimeException?
+
+No te obliga a declarar throws
+
+Es lo habitual para errores de validación de negocio
+
+Facilita los tests con JUnit
+
+✅ Opción 2: Usar una excepción estándar (si NO te permiten crear clases nuevas)
+
+Sustituye en Order:
+
+throw new IncorrectItemException("Item price must be greater or equal to zero");
+
+
+por:
+
+throw new IllegalArgumentException("Item price must be greater or equal to zero");
+
+
+y lo mismo para la validación de quantity.
+
+📌 Recomendación para la entrega
+
+Si el enunciado nombra explícitamente IncorrectItemException, debes crearla (opción 1).
+Si no lo menciona, la opción 2 suele ser aceptada.
+
+Si quieres, dime:
+
+✔ si estás usando Maven
+
+✔ si el profesor pidió esa excepción exacta
+
+y te digo exactamente cómo la esperan en la corrección.
