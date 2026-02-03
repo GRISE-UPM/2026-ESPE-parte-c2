@@ -1,0 +1,64 @@
+Kevin: Debo realizar una tarea de ingeniería de software. Ya hice el fork y el clone del repositorio. Ahora necesito implementar el código de la clase Order basándome en un documento de especificación técnica. te adjunto los detalles.
+Gemini: ¡Claro! Para ayudarte necesito analizar los requisitos. Por favor, compárteme la especificación del problema.
+He analizado los documentos. La clase Order debe gestionar artículos comprados. Los puntos clave son :
+1. Inicializar una colección de items vacía pero no nula.
+2. El método addItem debe validar que el precio sea >= 0 y la cantidad >0, de lo contrario lanzar IncorrectItemException .
+3. Si el producto ya existe con el mismo precio, se suma la cantidad.
+4. Si el producto existe pero el precio es distinto, se añade como un nuevo item
+Kevin: Estas son las clases que tengo 
+Gemini:Perfecto. Usando tus clases y paquetes (es.upm.grise.profundizacion.order), debemos implementar la lógica. He notado que, aunque no está en el diagrama, el texto pide explícitamente la clase IncorrectItemException. Debemos crearla para que el código compile
+Kevin: Dame el código final de la clase Order con clean code
+Gemini: Aquí tienes la implementación final limpia
+
+Archivo: IncorrectItemException.java
+
+Java
+package es.upm.grise.profundizacion.order;
+
+public class IncorrectItemException extends Exception {
+    public IncorrectItemException() {
+        super();
+    }
+}
+Archivo: Order.java
+
+Java
+package es.upm.grise.profundizacion.order;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+public class Order {
+
+    private Collection<Item> items;
+
+    public Order() {
+        this.items = new ArrayList<>();
+    }
+
+    public void addItem(Item item) throws IncorrectItemException {
+
+        if (item.getPrice() < 0) {
+            throw new IncorrectItemException();
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IncorrectItemException();
+        }
+
+        for (Item existingItem : items) {
+            if (existingItem.getProduct().equals(item.getProduct())) {
+                if (existingItem.getPrice() == item.getPrice()) {
+                    existingItem.setQuantity(existingItem.getQuantity() + item.getQuantity());
+                    return;
+                }
+            }
+        }
+
+        items.add(item);
+    }
+
+    public Collection<Item> getItems() {
+        return this.items;
+    }
+}
