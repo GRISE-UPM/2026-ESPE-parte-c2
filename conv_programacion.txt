@@ -1,0 +1,631 @@
+Analiza el siguiente enunciado de este ejercicio de programación en Java Identifica las validaciones necesarias y los posibles casos de error que deben ser considerados. Identifica los posibles casos que deberían ser cubiertos mediante pruebas unitarias.
+
+Perfecto, con el enunciado ya se puede hacer un análisis bastante completo 👍
+A continuación te presento un análisis estructurado de:
+
+Validaciones necesarias
+
+Posibles casos de error
+
+Casos que deberían cubrirse con pruebas unitarias
+
+Todo está basado estrictamente en la especificación de la clase Order y el método addItem 
+
+ESP-OrderSpecification
+
+.
+
+1. Validaciones necesarias
+🔹 Validaciones en la instanciación de Order
+
+Lista de items
+
+Debe inicializarse vacía pero no nula.
+
+Validación implícita: el constructor debe garantizar que la lista nunca sea null.
+
+🔹 Validaciones en addItem(Item item)
+
+Validación del objeto item
+
+item no debe ser null.
+
+Aunque no se menciona explícitamente, es una validación defensiva necesaria para evitar NullPointerException.
+
+Validación del precio (price)
+
+price >= 0
+
+Si price < 0 → lanzar IncorrectItemException.
+
+Validación de la cantidad (quantity)
+
+quantity > 0
+
+Si quantity <= 0 → lanzar IncorrectItemException.
+
+Validación del producto (product)
+
+El product del item no debería ser null.
+
+Es clave para poder comparar si el producto ya existe en la lista.
+
+2. Posibles casos de error a considerar
+⚠️ Errores por datos inválidos
+
+Intentar añadir un item con:
+
+Precio negativo.
+
+Cantidad igual a cero.
+
+Cantidad negativa.
+
+Intentar añadir un item nulo.
+
+Intentar añadir un item cuyo product sea null.
+
+⚠️ Errores lógicos en la gestión de items
+
+No detectar correctamente que:
+
+Un producto ya existe con el mismo precio → debería sumarse la cantidad.
+
+Un producto ya existe pero con precio distinto → debería añadirse como nuevo item.
+
+Incrementar incorrectamente la cantidad (por ejemplo, sobrescribir en lugar de sumar).
+
+Comparar productos de forma incorrecta (== en lugar de equals).
+
+⚠️ Errores estructurales
+
+Lista de items no inicializada (null).
+
+Modificación incorrecta de la lista mientras se itera sobre ella.
+
+3. Casos que deben cubrirse con pruebas unitarias
+✅ Pruebas sobre el estado inicial de Order
+
+Order recién creada
+
+La lista de items no es nula.
+
+La lista de items está vacía.
+
+✅ Pruebas de inserción válida (addItem)
+
+Añadir un item válido a una order vacía
+
+El item se añade correctamente.
+
+El tamaño de la lista pasa de 0 a 1.
+
+Añadir un segundo item con:
+
+Producto distinto → se añade como nuevo item.
+
+✅ Pruebas de productos repetidos
+
+Añadir un item con:
+
+Mismo producto y mismo precio
+
+Resultado esperado:
+
+No se añade un nuevo item.
+
+Se incrementa la cantidad del item existente.
+
+Añadir un item con:
+
+Mismo producto pero distinto precio
+
+Resultado esperado:
+
+Se añade un nuevo item.
+
+La lista aumenta su tamaño.
+
+✅ Pruebas de validaciones y excepciones
+
+Añadir un item con precio negativo
+
+Se lanza IncorrectItemException.
+
+Añadir un item con cantidad cero
+
+Se lanza IncorrectItemException.
+
+Añadir un item con cantidad negativa
+
+Se lanza IncorrectItemException.
+
+Añadir un item nulo
+
+Se lanza excepción (NullPointerException o una excepción controlada, según diseño).
+
+Añadir un item con product nulo
+
+Se lanza excepción o se maneja adecuadamente.
+
+✅ Pruebas de regresión / consistencia
+
+Añadir múltiples items válidos y verificar:
+
+Cantidades acumuladas correctamente.
+
+Tamaño correcto de la lista.
+
+No se pierden items previamente añadidos.
+
+🧠 Comentario final
+
+Este ejercicio no solo evalúa validaciones básicas, sino también:
+
+Manejo correcto de reglas de negocio.
+
+Uso adecuado de colecciones.
+
+Capacidad de diseñar pruebas unitarias completas (especialmente con casos borde).
+
+Si quieres, en el siguiente paso puedo ayudarte a:
+
+Proponer una implementación correcta de addItem, o
+
+Diseñar los tests unitarios en JUnit listos para usar 💡
+
+Fuentes
+A partir del enunciado anterior diseña una solución en Java orientada a objetos para todas las clases que se presentan, tal como lo especifican ahi en el enunciado 
+
+Perfecto 😊
+A continuación te propongo una solución completa en Java, orientada a objetos, que cumple exactamente con el enunciado y sigue buenas prácticas de diseño, validación y encapsulación.
+
+Voy a cubrir todas las clases implícitas en la especificación:
+
+Order
+
+Item
+
+Product
+
+IncorrectItemException
+
+1. Diseño general (visión OO)
+📦 Clases y responsabilidades
+Clase	Responsabilidad
+Product	Representa un producto del portal (identidad del producto).
+Item	Representa un producto comprado con precio y cantidad.
+Order	Contiene y gestiona la lista de items comprados.
+IncorrectItemException	Señala errores de validación en los items.
+2. Clase Product
+
+Debe permitir comparar si dos productos son el mismo.
+
+Se implementa equals() y hashCode() correctamente.
+
+import java.util.Objects;
+
+public class Product {
+
+    private String id;
+    private String name;
+
+    public Product(String id, String name) {
+        if (id == null || name == null) {
+            throw new IllegalArgumentException("Product id and name cannot be null");
+        }
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Product)) return false;
+        Product product = (Product) o;
+        return id.equals(product.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+
+
+📌 Nota:
+Dos productos son iguales si tienen el mismo id, independientemente del proveedor o precio.
+
+3. Clase Item
+
+Contiene:
+
+Product
+
+price
+
+quantity
+
+Encapsula el incremento de cantidad.
+
+public class Item {
+
+    private Product product;
+    private double price;
+    private int quantity;
+
+    public Item(Product product, double price, int quantity) {
+        this.product = product;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void increaseQuantity(int amount) {
+        this.quantity += amount;
+    }
+}
+
+
+📌 Las validaciones no se hacen aquí, sino en Order, tal como indica el enunciado.
+
+4. Excepción IncorrectItemException
+
+Excepción controlada (checked), adecuada para reglas de negocio.
+
+public class IncorrectItemException extends Exception {
+
+    public IncorrectItemException(String message) {
+        super(message);
+    }
+}
+
+5. Clase Order (núcleo del ejercicio)
+Responsabilidades:
+
+Mantener una lista no nula y vacía al inicio.
+
+Añadir items cumpliendo todas las reglas del enunciado.
+
+Gestionar productos repetidos correctamente.
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Order {
+
+    private List<Item> items;
+
+    public Order() {
+        this.items = new ArrayList<>(); // vacía pero no nula
+    }
+
+    public List<Item> getItems() {
+        return items;
+    }
+
+    public void addItem(Item item) throws IncorrectItemException {
+
+        // Validación básica
+        if (item == null) {
+            throw new IncorrectItemException("Item cannot be null");
+        }
+
+        if (item.getProduct() == null) {
+            throw new IncorrectItemException("Product cannot be null");
+        }
+
+        if (item.getPrice() < 0) {
+            throw new IncorrectItemException("Item price cannot be negative");
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IncorrectItemException("Item quantity must be greater than zero");
+        }
+
+        // Buscar si el producto ya existe
+        for (Item existingItem : items) {
+
+            boolean sameProduct = existingItem.getProduct().equals(item.getProduct());
+            boolean samePrice = existingItem.getPrice() == item.getPrice();
+
+            if (sameProduct && samePrice) {
+                // Mismo producto y mismo precio → sumar cantidad
+                existingItem.increaseQuantity(item.getQuantity());
+                return;
+            }
+        }
+
+        // Si no se encontró coincidencia exacta → añadir nuevo item
+        items.add(item);
+    }
+}
+
+6. Cumplimiento del enunciado (checklist)
+
+✔ Lista de items vacía pero no nula
+✔ Precio ≥ 0
+✔ Cantidad > 0
+✔ Producto repetido + mismo precio → suma cantidades
+✔ Producto repetido + precio distinto → nuevo item
+✔ Uso de excepción IncorrectItemException
+✔ Diseño OO claro y extensible
+
+7. Posibles extensiones futuras (no requeridas, pero correctas)
+
+Cálculo del total de la orden.
+
+Eliminación de items.
+
+Descuento por proveedor.
+
+Uso de BigDecimal para precios.
+
+Si quieres, en el siguiente paso puedo:
+
+✔️ Diseñar pruebas unitarias en JUnit 5
+
+✔️ Dibujar el diagrama de clases UML
+
+✔️ Ajustar el diseño si tu profesor pide patrones específicos (MVC, DAO, etc.)
+
+Dime cómo lo necesitas 👌
+
+Incluye las validaciones necesarias para evitar datos inválidos.
+
+Perfecto 👍
+Vamos a refinar la solución anterior incorporando todas las validaciones necesarias para evitar datos inválidos, de forma coherente con POO y sin romper lo que exige el enunciado.
+
+La idea clave será:
+
+✔ Validaciones de reglas de negocio → en Order
+
+✔ Validaciones de integridad del objeto → en Product e Item
+
+✔ Evitar estados inválidos desde el momento de creación del objeto
+
+1. Principios de validación aplicados
+
+Aplicaremos estos principios OO:
+
+❌ No permitir objetos en estados inválidos
+
+✔ Fallar rápido (fail fast)
+
+✔ Excepciones claras y específicas
+
+✔ Separar:
+
+Errores de negocio → IncorrectItemException
+
+Errores de programación → IllegalArgumentException
+
+2. Clase Product (con validaciones)
+Reglas:
+
+id no puede ser nulo ni vacío
+
+name no puede ser nulo ni vacío
+
+import java.util.Objects;
+
+public class Product {
+
+    private final String id;
+    private final String name;
+
+    public Product(String id, String name) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("Product id cannot be null or empty");
+        }
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Product name cannot be null or empty");
+        }
+        this.id = id;
+        this.name = name;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Product)) return false;
+        Product product = (Product) o;
+        return id.equals(product.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}
+
+
+📌 Resultado:
+Nunca existirá un Product inválido en el sistema.
+
+3. Clase Item (con validaciones estructurales)
+Reglas:
+
+product no puede ser null
+
+price no puede ser negativo
+
+quantity debe ser mayor que cero
+
+⚠️ Aunque Order vuelve a validar, aquí evitamos crear objetos inválidos.
+
+public class Item {
+
+    private final Product product;
+    private final double price;
+    private int quantity;
+
+    public Item(Product product, double price, int quantity) {
+        if (product == null) {
+            throw new IllegalArgumentException("Product cannot be null");
+        }
+        if (price < 0) {
+            throw new IllegalArgumentException("Price cannot be negative");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
+        this.product = product;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    public Product getProduct() {
+        return product;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void increaseQuantity(int amount) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Increase amount must be greater than zero");
+        }
+        this.quantity += amount;
+    }
+}
+
+
+📌 Resultado:
+Un Item nunca puede existir con valores inválidos.
+
+4. Excepción IncorrectItemException
+
+Se mantiene como excepción de negocio, tal como indica el enunciado.
+
+public class IncorrectItemException extends Exception {
+
+    public IncorrectItemException(String message) {
+        super(message);
+    }
+}
+
+5. Clase Order (validaciones completas de negocio)
+Responsabilidades:
+
+Lista de items no nula
+
+Validar reglas del enunciado
+
+Manejar correctamente productos repetidos
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class Order {
+
+    private final List<Item> items;
+
+    public Order() {
+        this.items = new ArrayList<>(); // vacía pero no nula
+    }
+
+    public List<Item> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
+    public void addItem(Item item) throws IncorrectItemException {
+
+        // Validaciones defensivas
+        if (item == null) {
+            throw new IncorrectItemException("Item cannot be null");
+        }
+
+        if (item.getPrice() < 0) {
+            throw new IncorrectItemException("Item price must be >= 0");
+        }
+
+        if (item.getQuantity() <= 0) {
+            throw new IncorrectItemException("Item quantity must be > 0");
+        }
+
+        // Reglas del enunciado
+        for (Item existingItem : items) {
+
+            boolean sameProduct =
+                    existingItem.getProduct().equals(item.getProduct());
+
+            boolean samePrice =
+                    Double.compare(existingItem.getPrice(), item.getPrice()) == 0;
+
+            if (sameProduct && samePrice) {
+                existingItem.increaseQuantity(item.getQuantity());
+                return;
+            }
+        }
+
+        // Producto nuevo o mismo producto con precio distinto
+        items.add(item);
+    }
+}
+
+
+📌 Mejora clave:
+
+Se usa Double.compare() en lugar de == para comparar precios.
+
+Se expone la lista como inmutable para proteger la integridad de la Order.
+
+6. Resumen de validaciones implementadas
+Clase	Validaciones
+Product	id y name no nulos ni vacíos
+Item	product no nulo, price ≥ 0, quantity > 0
+Item.increaseQuantity	incremento > 0
+Order	item no nulo, reglas de negocio del enunciado
+Order	lista siempre inicializada
+7. Ventajas de esta solución
+
+✔ Evita datos inválidos desde el origen
+✔ Cumple estrictamente el enunciado
+✔ Diseño OO limpio y defendible en un examen
+✔ Fácil de testear con JUnit
+✔ Escalable para futuras reglas
+
+Si quieres, el siguiente paso ideal sería:
+
+🧪 Pruebas unitarias completas en JUnit 5
+
+📐 Diagrama UML
+
+📝 Justificación teórica de diseño (perfecta para informes)
+
+Tú me dices 💡
