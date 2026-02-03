@@ -1,0 +1,86 @@
+========================================
+Conversación LLM – Pruebas unitarias JUnit
+Estudiante: Xavi Altamirano
+Asignatura: Ingeniería de Software
+========================================
+
+Usuario:
+Necesito crear pruebas unitarias JUnit para la clase Order y su método addItem.
+Debo cubrir:
+- lista vacía al inicio
+- item válido
+- precio negativo excepción
+- cantidad cero excepción
+- mismo producto mismo precio suma cantidad
+- mismo producto distinto precio crea nuevo item
+
+LLM:
+Se recomienda usar JUnit 5.
+Crear OrderTest.java dentro de src/test/java.
+Usar assertThrows y assertEquals.
+
+Código sugerido:
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class OrderTest {
+
+    @Test
+    void orderStartsEmpty() {
+        Order order = new Order();
+        assertEquals(0, order.getItems().size());
+    }
+
+    @Test
+    void addValidItem() {
+        Order order = new Order();
+        Product p = new Product(1);
+        order.addItem(new Item(p, 2, 10));
+
+        assertEquals(1, order.getItems().size());
+    }
+
+    @Test
+    void negativePriceThrowsException() {
+        Order order = new Order();
+        Product p = new Product(1);
+
+        assertThrows(IncorrectItemException.class,
+            () -> order.addItem(new Item(p, 1, -5)));
+    }
+
+    @Test
+    void zeroQuantityThrowsException() {
+        Order order = new Order();
+        Product p = new Product(1);
+
+        assertThrows(IncorrectItemException.class,
+            () -> order.addItem(new Item(p, 0, 10)));
+    }
+
+    @Test
+    void sameProductSamePriceIncreasesQuantity() {
+        Order order = new Order();
+        Product p = new Product(1);
+
+        order.addItem(new Item(p, 2, 10));
+        order.addItem(new Item(p, 3, 10));
+
+        assertEquals(5, order.getItems().get(0).getQuantity());
+    }
+
+    @Test
+    void sameProductDifferentPriceAddsNewItem() {
+        Order order = new Order();
+        Product p = new Product(1);
+
+        order.addItem(new Item(p, 2, 10));
+        order.addItem(new Item(p, 2, 20));
+
+        assertEquals(2, order.getItems().size());
+    }
+}
+
+Usuario:
+Gracias, eso cubre todos los casos.
