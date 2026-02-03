@@ -1,0 +1,241 @@
+================================================================================
+CONVERSACIÓN CON LLM - PRUEBAS UNITARIAS
+Ejercicio: Order - Portal de Compras
+================================================================================
+
+--------------------------------------------------------------------------------
+PROMPT 1: Configuración de pruebas con Mockito
+--------------------------------------------------------------------------------
+
+Usuario:
+Necesito crear pruebas unitarias con JUnit 5 y Mockito para la clase Order.
+El problema es que Item es una interfaz, así que necesito usar mocks.
+
+Los casos que debo probar son:
+1. Order se inicializa con lista vacía pero no nula
+2. Añadir item válido funciona
+3. Precio negativo lanza IncorrectItemException
+4. Cantidad <= 0 lanza IncorrectItemException
+5. Mismo producto con mismo precio incrementa cantidad
+6. Mismo producto con precio diferente se añade como nuevo item
+
+¿Cómo estructuro las pruebas?
+
+--------------------------------------------------------------------------------
+
+LLM:
+Para probar con Mockito cuando Item es una interfaz, puedes crear un helper
+method que genere mocks configurados:
+
+```java
+private Item createMockItem(long productId, double price, int quantity) {
+    Item item = mock(Item.class);
+    Product product = new Product();
+    product.setId(productId);
+    
+    when(item.getProduct()).thenReturn(product);
+    when(item.getPrice()).thenReturn(price);
+    when(item.getQuantity()).thenReturn(quantity);
+    
+    return item;
+}
+```
+
+Luego estructura las pruebas por categorías:
+- Tests de inicialización
+- Tests de añadir item válido
+- Tests de precio negativo
+- Tests de cantidad inválida
+- Tests de producto existente con mismo precio
+- Tests de producto existente con precio diferente
+- Tests de casos límite
+
+--------------------------------------------------------------------------------
+PROMPT 2: Test de inicialización
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera el test para verificar que Order se inicializa con lista vacía pero no nula.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Order se inicializa con lista de items vacía pero no nula")
+public void testOrderInicializaConListaVacia() {
+    assertNotNull(order.getItems());
+    assertTrue(order.getItems().isEmpty());
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 3: Tests de validación de precio
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera tests para validar que precio negativo lanza excepción y no modifica la lista.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Añadir item con precio negativo lanza IncorrectItemException")
+public void testAddItemPrecioNegativoLanzaExcepcion() {
+    Item item = createMockItem(1L, -5.0, 2);
+    
+    assertThrows(IncorrectItemException.class, () -> {
+        order.addItem(item);
+    });
+}
+
+@Test
+@DisplayName("Item con precio negativo no se añade a la lista")
+public void testAddItemPrecioNegativoNoModificaLista() {
+    Item item = createMockItem(1L, -10.0, 1);
+    
+    try {
+        order.addItem(item);
+        fail("Debería haber lanzado IncorrectItemException");
+    } catch (IncorrectItemException e) {
+        assertTrue(order.getItems().isEmpty());
+    }
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 4: Tests de validación de cantidad
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera tests para cantidad cero y cantidad negativa.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Añadir item con cantidad cero lanza IncorrectItemException")
+public void testAddItemCantidadCeroLanzaExcepcion() {
+    Item item = createMockItem(1L, 10.0, 0);
+    
+    assertThrows(IncorrectItemException.class, () -> {
+        order.addItem(item);
+    });
+}
+
+@Test
+@DisplayName("Añadir item con cantidad negativa lanza IncorrectItemException")
+public void testAddItemCantidadNegativaLanzaExcepcion() {
+    Item item = createMockItem(1L, 10.0, -3);
+    
+    assertThrows(IncorrectItemException.class, () -> {
+        order.addItem(item);
+    });
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 5: Test de incremento de cantidad
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera test para verificar que el mismo producto con mismo precio incrementa 
+la cantidad en lugar de añadir nuevo item.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Mismo producto con mismo precio incrementa cantidad")
+public void testMismoProductoMismoPrecioIncrementaCantidad() throws IncorrectItemException {
+    Item existingItem = mock(Item.class);
+    Product product1 = new Product();
+    product1.setId(1L);
+    when(existingItem.getProduct()).thenReturn(product1);
+    when(existingItem.getPrice()).thenReturn(10.0);
+    when(existingItem.getQuantity()).thenReturn(2);
+    
+    Item newItem = mock(Item.class);
+    Product product2 = new Product();
+    product2.setId(1L); // Mismo id
+    when(newItem.getProduct()).thenReturn(product2);
+    when(newItem.getPrice()).thenReturn(10.0); // Mismo precio
+    when(newItem.getQuantity()).thenReturn(3);
+    
+    order.addItem(existingItem);
+    order.addItem(newItem);
+    
+    assertEquals(1, order.getItems().size());
+    verify(existingItem).setQuantity(5); // 2 + 3 = 5
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 6: Test de precio diferente
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera test para verificar que el mismo producto con precio diferente se añade 
+como nuevo item (diferentes proveedores).
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Mismo producto con precio diferente se añade como nuevo item")
+public void testMismoProductoPrecioDiferenteSeAnade() throws IncorrectItemException {
+    Item item1 = createMockItem(1L, 10.0, 2);
+    Item item2 = createMockItem(1L, 15.0, 1); // Mismo producto, precio diferente
+    
+    order.addItem(item1);
+    order.addItem(item2);
+    
+    // Deben existir dos items (diferentes proveedores/precios)
+    assertEquals(2, order.getItems().size());
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 7: Tests adicionales de casos límite
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera tests adicionales para casos límite como precio cero válido, 
+cantidades y precios muy grandes.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+@Test
+@DisplayName("Añadir item con precio cero es válido")
+public void testAddItemPrecioCero() throws IncorrectItemException {
+    Item item = createMockItem(1L, 0.0, 1);
+    order.addItem(item);
+    assertEquals(1, order.getItems().size());
+}
+
+@Test
+@DisplayName("Añadir item con cantidad 1 (mínimo válido)")
+public void testAddItemCantidadMinima() throws IncorrectItemException {
+    Item item = createMockItem(1L, 10.0, 1);
+    order.addItem(item);
+    assertEquals(1, order.getItems().size());
+}
+
+@Test
+@DisplayName("Añadir item con precio muy grande")
+public void testAddItemPrecioGrande() throws IncorrectItemException {
+    Item item = createMockItem(1L, 999999.99, 1);
+    order.addItem(item);
+    assertEquals(1, order.getItems().size());
+}
+```
+
+================================================================================
+FIN DE LA CONVERSACIÓN
+================================================================================
