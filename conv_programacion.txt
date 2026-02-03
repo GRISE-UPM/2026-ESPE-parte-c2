@@ -1,0 +1,132 @@
+================================================================================
+CONVERSACIÓN CON LLM - IMPLEMENTACIÓN DEL CÓDIGO
+Ejercicio: Order - Portal de Compras
+================================================================================
+
+--------------------------------------------------------------------------------
+PROMPT 1: Análisis del problema
+--------------------------------------------------------------------------------
+
+Usuario:
+Necesito implementar el método addItem(Item item) en la clase Order de un portal 
+de compras en Java. Los requisitos son:
+
+1. La lista de items debe estar vacía pero no nula al inicializar
+2. El price del item debe ser >= 0, sino lanzar IncorrectItemException
+3. La quantity del item debe ser > 0, sino lanzar IncorrectItemException
+4. Si el producto ya existe con el mismo precio, incrementar la cantidad
+5. Si el producto ya existe pero con precio diferente, añadir como nuevo item
+
+Las clases existentes son:
+- Order: tiene Collection<Item> items y método addItem()
+- Item: interfaz con getProduct(), getQuantity(), setQuantity(), getPrice()
+- Product: tiene id (long)
+
+¿Puedes analizar los requisitos y decirme qué necesito implementar?
+
+--------------------------------------------------------------------------------
+
+LLM:
+Analizando los requisitos, necesitas:
+
+1. Crear la excepción IncorrectItemException (no existe)
+2. Modificar el constructor de Order para inicializar items como ArrayList vacío
+3. Implementar addItem() con las validaciones y lógica de negocio
+
+La lógica del método addItem() sería:
+- Validar precio >= 0
+- Validar cantidad > 0
+- Buscar si existe un item con el mismo producto (mismo id)
+  - Si existe con mismo precio: incrementar cantidad del existente
+  - Si existe con precio diferente: añadir como nuevo item
+  - Si no existe: añadir como nuevo item
+
+--------------------------------------------------------------------------------
+PROMPT 2: Implementación de la excepción
+--------------------------------------------------------------------------------
+
+Usuario:
+Genera la clase IncorrectItemException en el paquete 
+es.upm.grise.profundizacion.order que extienda Exception.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+package es.upm.grise.profundizacion.order;
+
+public class IncorrectItemException extends Exception {
+    
+    public IncorrectItemException() {
+        super("Item incorrecto: precio o cantidad no válidos");
+    }
+    
+    public IncorrectItemException(String mensaje) {
+        super(mensaje);
+    }
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 3: Implementación del método addItem
+--------------------------------------------------------------------------------
+
+Usuario:
+Ahora implementa el método addItem(Item item) en la clase Order con todas las 
+validaciones y la lógica para manejar productos existentes.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+public void addItem(Item item) throws IncorrectItemException {
+    
+    // Validar que el precio sea mayor o igual a cero
+    if (item.getPrice() < 0) {
+        throw new IncorrectItemException("El precio del item debe ser mayor o igual a cero");
+    }
+    
+    // Validar que la cantidad sea mayor que cero
+    if (item.getQuantity() <= 0) {
+        throw new IncorrectItemException("La cantidad del item debe ser mayor que cero");
+    }
+    
+    // Buscar si el producto ya existe en la lista
+    for (Item existingItem : items) {
+        if (existingItem.getProduct().getId() == item.getProduct().getId()) {
+            // Si el precio es el mismo, incrementar la cantidad
+            if (existingItem.getPrice() == item.getPrice()) {
+                existingItem.setQuantity(existingItem.getQuantity() + item.getQuantity());
+                return;
+            }
+            // Si el precio es diferente, continúa para añadirlo como nuevo
+        }
+    }
+    
+    // Añadir el item a la lista
+    items.add(item);
+}
+```
+
+--------------------------------------------------------------------------------
+PROMPT 4: Inicialización del constructor
+--------------------------------------------------------------------------------
+
+Usuario:
+También necesito que el constructor inicialice la lista de items como vacía 
+pero no nula.
+
+--------------------------------------------------------------------------------
+
+LLM:
+```java
+public Order() {
+    this.items = new ArrayList<>();
+}
+```
+
+Asegúrate de importar java.util.ArrayList al inicio de la clase.
+
+================================================================================
+FIN DE LA CONVERSACIÓN
+================================================================================
