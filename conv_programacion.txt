@@ -1,0 +1,57 @@
+========================================
+Conversación LLM – Implementación clase Order
+Estudiante: Xavi Altamirano
+Asignatura: Ingeniería de Software
+========================================
+
+Usuario:
+Debo implementar la clase Order. La lista de items debe iniciar vacía.
+Necesito el método addItem(Item item) con estas reglas:
+- price >= 0
+- quantity > 0
+- si el producto ya existe y mismo precio, sumar quantity
+- si mismo producto pero distinto precio, añadir nuevo item
+- lanzar IncorrectItemException si inválido
+
+LLM:
+Se puede implementar usando una lista ArrayList<Item>.
+Validar primero precio y cantidad.
+Luego recorrer la lista para buscar coincidencias.
+
+Código sugerido:
+
+public class Order {
+
+    private List<Item> items;
+
+    public Order() {
+        items = new ArrayList<>();
+    }
+
+    public List<Item> getItems() {
+        return items;
+    }
+
+    public void addItem(Item item) throws IncorrectItemException {
+
+        if (item.getPrice() < 0)
+            throw new IncorrectItemException("Price must be >= 0");
+
+        if (item.getQuantity() <= 0)
+            throw new IncorrectItemException("Quantity must be > 0");
+
+        for (Item existing : items) {
+            if (existing.getProduct().equals(item.getProduct()) &&
+                existing.getPrice() == item.getPrice()) {
+
+                existing.setQuantity(existing.getQuantity() + item.getQuantity());
+                return;
+            }
+        }
+
+        items.add(item);
+    }
+}
+
+Usuario:
+Perfecto, gracias.
